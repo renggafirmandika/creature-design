@@ -272,6 +272,7 @@ dialog::backdrop{background:rgba(28,27,26,.5)}
   `image`   = path to the artwork (case-sensitive on GitHub Pages).
   `measure` = where the measured body sits inside the image, as % of
               image height (topPct → bottomPct = the "1 m" part).
+  `visualScale` = optional, looks only: draws the picture smaller/larger on the stage without changing the data.
   `aspect`  = fallback box shape used only while there is no image.
 ────────────────────────────────────────────────────────────── -->
 <script type="application/json" id="creature-data">
@@ -286,7 +287,7 @@ dialog::backdrop{background:rgba(28,27,26,.5)}
   "description":"A stealth-bomber-shaped Dragon/Ghost Pokémon that launches the Dreepy living in its horns at Mach speeds.","image":"art/live/dragons/dragapult.webp","measure":{"topPct":0,"bottomPct":100},"aspect":1,"defaultSize":0,"artistNote":"",
   "sizes":[{"label":"Pokédex height","short":"Pokédex","dimension":"height","heightBasis":"reported","meters":3.0,"confidence":"medium","sourceUrl":"https://pokemondb.net/pokedex/Dragapult","note":"Hovering pose with no ground contact, so the drawing is measured top of horns to bottom of tail. Pokédex measuring method unconfirmed."}]},
  {"id":"hungarian-horntail","name":"Hungarian Horntail","category":"dragons","franchise":"Harry Potter","creator":"J.K. Rowling","medium":["novel","film"],"year":2000,
-  "description":"The most aggressive dragon breed in the series, faced by Harry in the first task of the Triwizard Tournament.","image":"art/live/dragons/hungarian-horntail.webp","imageKind":"showcase","measure":{"topPct":54,"bottomPct":99},"scale":"provisional","aspect":1.5,"defaultSize":0,"artistNote":"",
+  "description":"The most aggressive dragon breed in the series, faced by Harry in the first task of the Triwizard Tournament.","image":"art/live/dragons/hungarian-horntail.webp","imageKind":"showcase","measure":{"topPct":54,"bottomPct":99},"visualScale":0.7,"scale":"provisional","aspect":1.5,"defaultSize":0,"artistNote":"",
   "sizes":[{"label":"Estimate from film scenes","short":"Film estimate","dimension":"height","heightBasis":"estimate","meters":4,"rangeMeters":[3,6],"confidence":"low","sourceUrl":null,"note":"No canon size found. An earlier 50 ft figure may actually be flame range."}]},
  {"id":"glaurung","name":"Glaurung","category":"dragons","franchise":"Middle-earth (The Silmarillion)","creator":"J.R.R. Tolkien","medium":["novel"],"year":1977,
   "description":"The Father of Dragons, a fire-drake of Morgoth who enslaves men with his gaze in The Children of Húrin.","image":"art/live/dragons/glaurung.webp","measure":{"topPct":3.5,"bottomPct":100},"scale":"provisional","aspect":1.8,"defaultSize":0,"artistNote":"",
@@ -353,7 +354,9 @@ function dims(c, s){
   }
   return s.dimension === 'height' ? [s.meters * c.aspect, s.meters] : [s.meters, s.meters * c.aspect];
 }
-const dimsOf = c => dims(c, sizeOf(c));
+/* Drawn size on the stage. `visualScale` (optional, default 1) shrinks or grows a drawing for looks only;
+   the stated size in the data and the compare view stay true. */
+const dimsOf = c => { const [w, h] = dims(c, sizeOf(c)), k = c.visualScale || 1; return [w * k, h * k]; };
 
 /* Load artwork so we know its real proportions. */
 DATA.forEach(c => {
