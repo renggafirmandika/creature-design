@@ -217,6 +217,7 @@ dialog::backdrop{background:rgba(28,27,26,.5)}
   `measure` = where the measured body sits inside the image, as % of
               image height (topPct → bottomPct = the "1 m" part).
   `visualScale` = optional, looks only: draws the picture smaller/larger on the stage without changing the data.
+  `hover`   = optional: for flying/diving poses, keeps the whole picture above the floor so the tail or wings are not cut off.
   `aspect`  = fallback box shape used only while there is no image.
 ────────────────────────────────────────────────────────────── -->
 <script type="application/json" id="creature-data">
@@ -240,6 +241,10 @@ dialog::backdrop{background:rgba(28,27,26,.5)}
  {"id":"glaurung","name":"Glaurung","category":"dragons","franchise":"Middle-earth (The Silmarillion)","creator":"J.R.R. Tolkien","medium":["novel"],"year":1977,
   "description":"The Father of Dragons, a fire-drake of Morgoth who enslaves men with his gaze in The Children of Húrin.","image":"art/live/dragons/glaurung.webp","measure":{"topPct":3.5,"bottomPct":100},"scale":"provisional","aspect":1.8,"defaultSize":0,"artistNote":"",
   "sizes":[{"label":"Placeholder, no canon size","short":"Placeholder","dimension":"height","heightBasis":"estimate","meters":6,"confidence":"low","sourceUrl":null,"note":"Tolkien never states a size, and Glaurung grows over the story."}]},
+ {"id":"rathalos","name":"Rathalos","category":"dragons","franchise":"Monster Hunter","creator":"Capcom","medium":["game"],"year":2004,
+  "description":"The flagship 'King of the Skies' from Monster Hunter, an apex flying wyvern known for its crimson-and-slate armor, venomous talons, and fiery aerial attacks.","image":"art/live/dragons/rathalos.webp","imageKind":"showcase","hover":true,"measure":{"topPct":24.5,"bottomPct":82},"scale":"provisional","aspect":1.38,"defaultSize":0,
+  "artistNote":"Illustrated in an aerial diving pose. Derived height is based on Capcom's official 17.04 m nose-to-tail standard crown measurement.",
+  "sizes":[{"label":"Derived from Capcom official standard length (1,704.22 cm)","short":"Capcom length","dimension":"height","heightBasis":"derived","meters":6.2,"length":17.04,"wingspan":21.5,"confidence":"medium","sourceUrl":null,"note":"Capcom's Hunter's Notes list a standard Rathalos length of 17.04 m (1,704.22 cm). Standing height (about 6.2 m) is derived from its natural wyvern stance proportions."}]},
  {"id":"smaug","name":"Smaug","category":"dragons","franchise":"The Hobbit","creator":"J.R.R. Tolkien","medium":["novel","film"],"year":1937,
   "description":"The last great fire-drake of Middle-earth, who hoards the treasure of the Lonely Mountain.","image":null,"aspect":0.32,"defaultSize":0,"artistNote":"",
   "sizes":[
@@ -397,7 +402,7 @@ function layout(f){
     if (sx > W + 300 || sx + o.w < -300){ el.style.display = 'none'; return; }
     el.style.display = '';
     let y = base - ctx.lift - o.h;
-    if (c.measure) y += o.h * (100 - c.measure.bottomPct) / 100;   // keep the measured feet on the ground
+    if (c.measure && !c.hover) y += o.h * (100 - c.measure.bottomPct) / 100;   // feet on the ground; `hover` keeps the whole picture above it
     el.style.width = o.w + 'px'; el.style.height = o.h + 'px';
     el.style.transform = `translate(${sx.toFixed(1)}px,${y.toFixed(1)}px)`;
   });
@@ -579,7 +584,7 @@ function renderPanel(){
       `<div class="sizecard"><div class="eyebrow">Standing height · ${esc(s.label)}</div>
         <div class="big"><span class="num">${Number(s.meters.toFixed(1))}</span><span class="unit">m tall</span></div>
         <span class="badge ${s.confidence}"><i aria-hidden="true">${cf[0]}</i>${cf[1]} confidence</span>
-        <div class="small">${esc(basis)}. ${esc(range)}${esc(s.note)}${c.scale === 'provisional' ? ' <strong>Provisional scale:</strong> the size is an estimate and the height line was placed by eye.' : ''}</div>
+        <div class="small">${esc(basis)}. ${esc(range)}${esc(s.note)}${c.scale === 'provisional' ? ' <strong>Provisional scale:</strong> the size is not final and the height line was placed by eye.' : ''}</div>
         ${extra ? `<div class="small"><strong>Extra info:</strong> ${extra} <em>(does not affect the scale)</em></div>` : ''}
         ${others ? `<div class="others"><strong>Other versions:</strong> ${others}</div>` : ''}</div>
       <p>${esc(c.description)}</p>
